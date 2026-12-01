@@ -1,204 +1,160 @@
-# Warehouse Management System
+# Simple JavaScript Calculator
 
-![Java](https://img.shields.io/badge/Java-8%2B-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![Maven](https://img.shields.io/badge/Apache%20Maven-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
-![Swing](https://img.shields.io/badge/GUI-Java%20Swing-5382A1?style=flat-square)
-![Architecture](https://img.shields.io/badge/Architecture-Client%20Server-555?style=flat-square)
+![React](https://img.shields.io/badge/React-18.2-61DAFB?logo=react&logoColor=black)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?logo=javascript&logoColor=black)
+![CSS3](https://img.shields.io/badge/CSS3-Styling-1572B6?logo=css3&logoColor=white)
+![npm](https://img.shields.io/badge/npm-Package%20Manager-CB3837?logo=npm&logoColor=white)
 
 ## Overview
 
-A Java desktop application that models warehouse inventory management and product ordering through a client-server architecture. The system separates the customer ordering interface from the warehouse administration interface, using HTTP communication, background request processing and SQLite persistence to coordinate inventory operations.
+A browser-based calculator built with React and JavaScript that performs basic arithmetic operations through an interactive keypad. The application uses React hooks to manage calculation state and CSS Grid to organize its custom dark-themed interface.
 
-The project explores object-oriented software design, concurrency, database integration and modular application architecture through a practical warehouse management use case.
+This project explores frontend development fundamentals, including functional components, state management, event handling, dynamic UI updates, and CSS layout design.
 
 ## Features
 
-| Feature | Description |
-| --- | --- |
-| Administrator login | Validates administrator credentials against a local SQLite database before starting the warehouse server. |
-| Product ordering | Allows customers to select products and quantities through a dedicated desktop interface. |
-| Inventory management | Checks stock availability and updates stored inventory quantities when orders are processed. |
-| Pricing strategies | Selects product-specific pricing and discount rules through a common strategy interface. |
-| Inventory dashboard | Displays product quantities using bar charts and textual reports, with a three-second refresh timer. |
-| Order feedback | Displays order details and server responses in the client interface. |
-| Background processing | Uses a producer-consumer queue to separate incoming HTTP requests from order processing. |
-| Restocking model | Includes product-state factories, state transitions and a low-stock replenishment routine for future integration. |
-
-## System Architecture
-
-```mermaid
-flowchart TD
-    A[Product Ordering Client - Swing] --> B[Client HTTP Layer]
-    B -->|GET /makeorder| C[Java HTTP Server - Port 8000]
-    C --> D[Producer]
-    D --> E[BlockingQueue]
-    E --> F[Consumer Thread]
-    F --> G[Order Processing]
-    G --> H[Pricing Strategy]
-    G --> I[Product Database Access - JDBC]
-    H --> I
-    I --> J[(products.db)]
-    F -->|HTTP response| B
-    K[Administrator Login - Swing] --> L[Authentication Proxy]
-    L --> M[(credentials.db)]
-    K -->|Successful login| C
-    K -->|Successful login| N[Warehouse Dashboard]
-    N --> I
-```
-
-The client submits an order containing the product name, quantity and timestamp. The HTTP server places the request into a `LinkedBlockingQueue`, and a dedicated consumer thread processes it. The order controller checks inventory constraints, selects a pricing strategy and updates stock through JDBC. The server returns an order response to the client, while the warehouse dashboard periodically queries inventory data.
+- Addition, subtraction, multiplication, and division.
+- Multi-digit and decimal number input.
+- Arithmetic expression evaluation using JavaScript operator precedence.
+- Live expression display as keypad buttons are pressed.
+- Delete the last character using **Del**.
+- Reset the expression using **AC** (All Clear).
+- Calculate and display the result using **=**.
+- Custom dark-themed interface with highlighted operation buttons.
 
 ## Technology Stack
 
 | Technology | Purpose |
 | --- | --- |
-| Java | Application logic, networking and concurrency |
-| Java Swing / AWT | Desktop interfaces for customers and administrators |
-| Java HTTP Server / HttpURLConnection | Client-server communication |
-| SQLite / SQLite JDBC 3.44.1.0 | Local database storage and access |
-| JFreeChart 1.5.0 | Inventory visualization |
-| Java Concurrent Utilities | Blocking queues, background processing and executor management |
-| Apache Maven | Dependency management |
-| Eclipse IDE | Original project configuration (Java 8 compliance) |
+| React 18.2 | Functional UI component and state management |
+| JavaScript (ES6+) | Calculator logic and event handlers |
+| HTML / JSX | Application structure |
+| CSS3 | Grid layout and visual styling |
+| Create React App / react-scripts 5.0.1 | Development server and production build tooling |
+| npm | Dependency management |
+| React Testing Library | Existing test scaffold |
 
-## Software Design Patterns
+## Application Architecture
 
-| Pattern | Implementation | Purpose |
-| --- | --- | --- |
-| Singleton | `Client`, `ProductDatabase`, `WarehouseServerUI` | Provides shared instances of application components. |
-| Strategy | `IPricingStrategy`, `PricingStrategy001`, `PricingStrategy002` | Separates pricing algorithms from order processing. |
-| Proxy | `IAuthentication`, `AuthenticationProxy`, `Authentication` | Provides an intermediary for administrator authentication. |
-| Factory | `ProductStateFactory`, `LowStateFactory`, `RestockingStateFactory` | Encapsulates creation of product-state objects. |
-| State | `State`, `RestockingToFulfillOrder`, `RestockingFulfilled` | Models restocking-related state transitions. |
-| Producer-Consumer | `Producer`, `Consumer`, `BlockingQueue` | Decouples request reception from processing. |
+The calculator is a client-side application. Its main `App` component manages the interface and calculation logic without a backend or database.
 
-The server also separates model, controller and view responsibilities into dedicated packages, following an MVC-inspired organization.
+```mermaid
+flowchart TD
+    A[User presses a keypad button] --> B{Button action}
+    B -->|Number or operator| C[Append character]
+    B -->|Del| D[Remove last character]
+    B -->|AC| E[Reset expression]
+    B -->|Equals| F[Evaluate expression]
+    C --> G[Update React state]
+    D --> G
+    E --> G
+    F --> G
+    G --> H[Re-render calculator display]
+```
+
+### Core Functions
+
+| Function | Responsibility |
+| --- | --- |
+| `handleClick(e)` | Appends the selected button's `name` to the expression. |
+| `clear()` | Resets the expression to an empty string. |
+| `del()` | Removes the last character from the expression. |
+| `calc()` | Evaluates the expression and stores the result as a string. |
+
+The `result` state, initialized with `useState("")`, drives the calculator display. Each keypad action updates that state, causing React to re-render the interface.
 
 ## Project Structure
 
 ```text
-warehouse-management-system/
-└── WMS/
-    ├── Client/
-    │   ├── pom.xml
-    │   └── src/main/java/client/
-    │       ├── Client.java
-    │       └── ProductOrderingClientUI.java
-    └── Server/
-        ├── pom.xml
-        ├── credentials.db
-        ├── products.db
-        └── src/main/java/
-            ├── admin/                 # Login and application startup
-            ├── frontend/              # HTTP server
-            ├── middleware/            # Request queue and processing
-            ├── controller/            # Orders, pricing and restocking
-            ├── model/                 # Database access and product models
-            ├── productFactoryModule/  # Product-state factories
-            ├── productState/          # Product-state implementations
-            └── viewer/                # Warehouse dashboard
+simple-javascript-calculator/
+├── public/
+│   ├── index.html
+│   ├── manifest.json
+│   └── ...
+├── src/
+│   ├── App.js              # Calculator UI and logic
+│   ├── App.css             # Calculator styling and grid layout
+│   ├── App.test.js         # Existing starter test
+│   ├── index.js            # React entry point
+│   ├── index.css           # Global styles
+│   ├── reportWebVitals.js  # Performance reporting utility
+│   └── setupTests.js       # Test configuration
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── README.md
 ```
 
 ## Getting Started
 
 ### Prerequisites
 
-- JDK 8 or a compatible newer JDK
-- Apache Maven, or an IDE with Maven integration (such as Eclipse or IntelliJ IDEA)
-- A desktop environment capable of displaying Swing windows
-- Port `8000` available on the local machine
+- Node.js and npm installed.
+- Git (if cloning the repository).
 
-### 1. Clone the repository
+The project uses the original Create React App toolchain; dependency compatibility may vary with newer Node.js releases.
 
-```bash
-git clone https://github.com/steevet/warehouse-management-system.git
-cd warehouse-management-system
-```
-
-### 2. Import the applications
-
-Import `WMS/Server` and `WMS/Client` as separate existing Maven projects in your IDE. Allow Maven to resolve the dependencies defined in their respective `pom.xml` files. The original Eclipse configuration targets Java 8; if using a newer JDK, ensure the compiler source and target settings are compatible.
-
-### 3. Start the warehouse server
-
-Run the following main class from the **Server** project:
-
-```text
-admin.LoginPageUI
-```
-
-Set the working directory to `WMS/Server` so the application can locate `credentials.db` and `products.db`. Sign in using an authorized local demonstration administrator account. The application reads the `admins` table for authentication. Do not publish real credentials; use a sanitized local database for demonstrations.
-
-After successful authentication, the HTTP server starts on port `8000` and opens the warehouse dashboard.
-
-### 4. Start the ordering client
-
-Run the following main class from the **Client** project:
-
-```text
-client.ProductOrderingClientUI
-```
-
-The client connects to `http://localhost:8000`. Select a product, choose a quantity between 1 and 100, and click **Choose** to submit an order. Review the server response in the order details panel and observe the warehouse dashboard.
-
-## HTTP Interface
-
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/makeorder` | Processes a product order and updates inventory. |
-
-| Query parameter | Type | Description |
-| --- | --- | --- |
-| `product` | String | Product name, such as `Laptop` |
-| `quantity` | Integer | Requested number of units |
-| `timestamp` | ISO local date-time | Client-generated order timestamp |
-
-Example request (with the local server running):
+### Installation
 
 ```bash
-curl 'http://localhost:8000/makeorder?product=Laptop&quantity=1&timestamp=2026-01-01T10:00:00'
+git clone https://github.com/steevet/simple-javascript-calculator.git
+cd simple-javascript-calculator
+npm ci
+npm start
 ```
 
-The current implementation uses a GET request that modifies inventory. This is a demonstration interface, not a production REST API; repeated requests may change stock again.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Database Design
+### Production Build
 
-The server uses two SQLite databases:
+```bash
+npm run build
+```
 
-| Database | Table | Purpose |
-| --- | --- | --- |
-| `credentials.db` | `admins` | Administrator authentication |
-| `products.db` | `items` | Product names, current stock, unit prices, stock targets, restock schedule and pricing strategy identifiers |
-| `products.db` | `orders` | Existing order data queried by the last-order model |
+The build command generates production assets in the `build/` directory.
 
-The current order-processing path updates `items.current_stock` but does not insert a new record into `orders`. Complete order-history persistence is a future enhancement.
+## Usage
 
-## Manual Verification
+Enter numbers and operators using the on-screen keypad, then press `=` to evaluate the expression. Use `Del` to correct the last character or `AC` to start a new calculation.
 
-With disposable demonstration data, verify that:
+| Example input | Expected result |
+| --- | --- |
+| `12 + 8` | `20` |
+| `15 - 6` | `9` |
+| `7 × 4` | `28` |
+| `20 ÷ 5` | `4` |
+| `2.5 + 1.5` | `4` |
+| `2 + 3 × 4` | `14` |
 
-- Both desktop applications launch and communicate after administrator login.
-- An order within available inventory produces a response and reduces stored stock.
-- An order exceeding available stock is rejected by the server.
-- Inventory charts and reports refresh after stock changes.
+These are illustrative examples of valid expressions, not recorded test results.
 
-These are suggested manual checks, not a claim of passing automated tests. No automated test suite is included in the supplied project.
+## Screenshots
 
-## Future Improvements
+<!-- Add a screenshot of the running calculator here. Suggested path: docs/screenshots/calculator.png -->
+<!-- ![Calculator interface](docs/screenshots/calculator.png) -->
 
-- Correct pricing and dashboard calculation issues and ensure each order is submitted exactly once.
-- Use POST for order creation, add robust input validation and improve HTTP error handling.
-- Persist orders and stock updates atomically using database transactions.
-- Replace plaintext credential comparison with password hashing and protect order endpoints.
-- Integrate the restocking routine into the inventory workflow.
-- Add JUnit tests, Maven compiler configuration and GitHub Actions CI.
-- Remove generated build outputs and operating-system metadata from version control.
+## Testing
 
-## Project Status
+```bash
+npm test
+```
 
-Educational software engineering project demonstrating desktop application development, client-server communication, design patterns and database-backed inventory processing. The current implementation is a prototype intended for local development and demonstration, not production deployment.
+The repository contains the default Create React App test scaffold. The existing test checks for a starter-template link that is no longer present in the calculator UI, so it needs to be replaced with calculator-specific assertions.
+
+Recommended test cases include basic arithmetic, decimals, operator precedence, clear and delete actions, invalid expressions, and division by zero.
+
+## Known Limitations and Future Improvements
+
+- Replace `eval()` with a dedicated arithmetic parser or explicit operation logic to avoid arbitrary code evaluation.
+- Handle empty or malformed expressions and division by zero gracefully.
+- Mark the keypad-controlled display as read-only or implement validated keyboard input.
+- Improve responsiveness for smaller screens; the current layout uses a fixed-width container.
+- Restore visible keyboard focus indicators and improve accessibility labels.
+- Add calculation history and keyboard support.
+- Replace the starter test with meaningful unit and interaction tests.
+- Modernize the build tooling and dependencies.
+- Add a screenshot and deploy a live demo.
 
 ## Author
 
-[Steeve Toussaint](https://github.com/steevet)
+Developed by [Steeve Toussaint](https://github.com/steevet) as a hands-on project exploring React and frontend application development.
